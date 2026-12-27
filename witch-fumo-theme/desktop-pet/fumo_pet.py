@@ -296,6 +296,45 @@ def read_local_quota() -> dict[str, Any]:
     return best
 
 
+def startup_vbs_path() -> Path | None:
+    if sys.platform != "win32":
+        return None
+    appdata = os.environ.get("APPDATA")
+    if not appdata:
+        return None
+    return Path(appdata) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup" / "WitchFumoPet.vbs"
+
+
+def is_autostart_enabled() -> bool:
+    p = startup_vbs_path()
+    return bool(p and p.exists())
+
+
+def set_autostart_enabled(enabled: bool) -> bool:
+    p = startup_vbs_path()
+    if p is None:
+        return False
+    try:
+        if enabled:
+            launcher = Path(__file__).resolve().parent / "启动魔女Fumo桌宠.vbs"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            vbs = (
+                'Set sh = CreateObject("WScript.Shell")\r\n'
+                'Set fso = CreateObject("Scripting.FileSystemObject")\r\n'
+                f'target = "{str(launcher)}"\r\n'
+                'If fso.FileExists(target) Then\r\n'
+                '    sh.Run "wscript.exe " & Chr(34) & target & Chr(34), 0, False\r\n'
+                'End If\r\n'
+            )
+            p.write_bytes(vbs.encode("utf-16"))
+            return True
+        if p.exists():
+            p.unlink()
+        return False
+    except Exception:
+        return is_autostart_enabled()
+
+
 def acquire_single_instance_mutex() -> Any:
     if sys.platform != "win32":
         return None
@@ -715,11 +754,22 @@ class WardrobePopup(QtWidgets.QFrame):
         self.chk_follow.toggled.connect(self.pet.set_follow_antigravity)
         p_lay.addWidget(self.chk_follow)
 
+        self.chk_autostart = PlushSwitch("开机自启（打开反重力自动出现）")
+        self.chk_autostart.toggled.connect(self.pet.set_autostart)
+        p_lay.addWidget(self.chk_autostart)
+
         self.chk_lock = PlushSwitch("锁定玩偶位置（防止误拖）")
         self.chk_lock.toggled.connect(self.pet.set_lock_position)
         p_lay.addWidget(self.chk_lock)
 
-        self._switches = [self.chk_pure, self.chk_sound, self.chk_quota_pill, self.chk_follow, self.chk_lock]
+        self._switches = [
+            self.chk_pure,
+            self.chk_sound,
+            self.chk_quota_pill,
+            self.chk_follow,
+            self.chk_autostart,
+            self.chk_lock,
+        ]
         lay.addWidget(self.prefs_card)
 
         # Action row
@@ -952,6 +1002,7 @@ class WardrobePopup(QtWidgets.QFrame):
         self.chk_sound.setChecked(bool(prefs.get("soundEnabled", True)))
         self.chk_quota_pill.setChecked(bool(prefs.get("pinQuotaPill", False)))
         self.chk_follow.setChecked(bool(prefs.get("followAntigravity", False)))
+        self.chk_autostart.setChecked(is_autostart_enabled())
         self.chk_lock.setChecked(bool(prefs.get("lockPosition", False)))
 
     def apply_skin(self, dark: bool) -> None:
@@ -1978,8 +2029,19 @@ class FumoPetWindow(QtWidgets.QWidget):
 
     def set_follow_antigravity(self, enabled: bool) -> None:
         self.prefs["followAntigravity"] = bool(enabled)
-        write_json_atomic(PET_PREFS_PATH, self.prefs)
+        prefs_snap = dict(self.prefs)
+        self._io_queue.put(lambda: write_json_atomic(PET_PREFS_PATH, prefs_snap))
         self._check_foreground_follow()
+
+    def set_autostart(self, enabled: bool) -> None:
+        ok = set_autostart_enabled(bool(enabled))
+        if ok and not self.prefs.get("followAntigravity", False):
+            self.prefs["followAntigravity"] = True
+            prefs_snap = dict(self.prefs)
+            self._io_queue.put(lambda: write_json_atomic(PET_PREFS_PATH, prefs_snap))
+            self._check_foreground_follow()
+        if self.wardrobe.isVisible():
+            self.wardrobe.refresh()
 
     def set_lock_position(self, locked: bool) -> None:
         self.prefs["lockPosition"] = bool(locked)
@@ -2449,8 +2511,11 @@ def main() -> int:
         app = QtWidgets.QApplication(sys.argv)
         app.setQuitOnLastWindowClosed(False)
         pet = FumoPetWindow()
-        pet.show()
-        pet.raise_()
+        if pet.prefs.get("followAntigravity", False) and not is_antigravity_foreground(pet.own_pid):
+            pet.hide()
+        else:
+            pet.show()
+            pet.raise_()
         return app.exec()
     except Exception:
         import traceback
