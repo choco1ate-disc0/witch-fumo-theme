@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="stitchGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B9A6D2" stop-opacity="0.18"/>
+      <stop offset="10%" stop-color="#9E8CC0" stop-opacity="0.52"/>
+      <stop offset="50%" stop-color="#8B7BB3" stop-opacity="0.46"/>
+      <stop offset="90%" stop-color="#9E8CC0" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#B9A6D2" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="softRimL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E8DFF0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FAF6F2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="softRimR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#E8DFF0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FAF6F2" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Ultra-light edge warmth without any white fog veil -->
+  <rect x="0" y="0" width="14" height="1000" fill="url(#softRimL)"/>
+  <rect x="1186" y="0" width="14" height="1000" fill="url(#softRimR)"/>
+  <!-- Soft plush dashed sewing stitch rails along left and right reading column edges -->
+  <line x1="10" y1="20" x2="10" y2="980" stroke="url(#stitchGrad)" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  <line x1="1190" y1="20" x2="1190" y2="980" stroke="url(#stitchGrad)" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  <!-- Delicate secondary micro-thread beside main stitch -->
+  <line x1="16" y1="36" x2="16" y2="964" stroke="#D2C2E3" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="3 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  <line x1="1184" y1="36" x2="1184" y2="964" stroke="#D2C2E3" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="3 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+</svg>

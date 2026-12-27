@@ -1,0 +1,62 @@
+{
+  "id": "witch-fumo-dark",
+  "label": "魔女 Fumo 主题",
+  "mode": "dark",
+  "seeds": {
+    "background": "#161224",
+    "foreground": "#EFEBF7",
+    "primary": "#8E95E8",
+    "primaryForeground": "#130F21",
+    "codeForeground": "#DCBDF0",
+    "sidebar": "#120E1E",
+    "card": "#201A33",
+    "homeGlow": "#8E95E838",
+    "border": "#B79FD133",
+    "cardBorder": "#C9AEDB40",
+    "sidebarStrong": "#0F0B1A",
+    "cardStrong": "#27203D",
+    "borderStrong": "#C9AEDB5C",
+    "cardBorderStrong": "#C9AEDB70",
+    "link": "#A5AEFA",
+    "success": "#7AD0C6",
+    "warning": "#ECC382",
+    "error": "#F59AB4"
+  },
+  "syntax": {
+    "comment": "#A296B8",
+    "punctuation": "#C0B5D6",
+    "property": "#A6B1FC",
+    "deleted": "#F59AB4",
+    "inserted": "#7AD0C6",
+    "tag": "#DDA8F2",
+    "constant": "#F0B0D2",
+    "number": "#ECC382",
+    "string": "#88D6C8",
+    "attrName": "#C9B2FA",
+    "builtin": "#9CC2FA",
+    "operator": "#D2C5EB",
+    "variable": "#EFEBF7",
+    "attrValue": "#88D6C8",
+    "keyword": "#D9A4F5",
+    "function": "#A2AEFC",
+    "className": "#F0CA8E",
+    "regex": "#F2A4C4"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/backgrounds/home-2k-dark.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/backgrounds/chat-2k-dark.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/chat-column-stitch-dark.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    }
+  }
+}

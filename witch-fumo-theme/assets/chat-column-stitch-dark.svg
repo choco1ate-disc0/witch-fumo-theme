@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="stitchGradDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B8A4E0" stop-opacity="0.12"/>
+      <stop offset="10%" stop-color="#C6B2EC" stop-opacity="0.42"/>
+      <stop offset="50%" stop-color="#A896D8" stop-opacity="0.36"/>
+      <stop offset="90%" stop-color="#C6B2EC" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#B8A4E0" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="softRimDarkL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8E7CC4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#161224" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="softRimDarkR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#8E7CC4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#161224" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Ultra-light moonlit edge shimmer without any opaque fog veil -->
+  <rect x="0" y="0" width="14" height="1000" fill="url(#softRimDarkL)"/>
+  <rect x="1186" y="0" width="14" height="1000" fill="url(#softRimDarkR)"/>
+  <!-- Soft moonlit plush dashed sewing stitch rails -->
+  <line x1="10" y1="20" x2="10" y2="980" stroke="url(#stitchGradDark)" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  <line x1="1190" y1="20" x2="1190" y2="980" stroke="url(#stitchGradDark)" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  <!-- Delicate secondary moonlit thread -->
+  <line x1="16" y1="36" x2="16" y2="964" stroke="#DEC9F5" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  <line x1="1184" y1="36" x2="1184" y2="964" stroke="#DEC9F5" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+</svg>
