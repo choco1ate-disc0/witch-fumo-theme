@@ -31,6 +31,19 @@
       "supportsHatToggle": true,
       "defaultHatOn": true,
       "badgeColor": "#5A5299",
+      "pillLabel": {
+        "light": "毛毡奶白",
+        "dark": "星夜绒布"
+      },
+      "auraRgb": [
+        168,
+        156,
+        236
+      ],
+      "headTopRatio": {
+        "default": 0.168,
+        "hat_on": 0.082
+      },
       "palette": {
         "light": {
           "seeds": {
@@ -218,6 +231,18 @@
       "supportsHatToggle": false,
       "defaultHatOn": false,
       "badgeColor": "#1F6E72",
+      "pillLabel": {
+        "light": "奶白 · 青金",
+        "dark": "夜色青金"
+      },
+      "auraRgb": [
+        118,
+        206,
+        198
+      ],
+      "headTopRatio": {
+        "default": 0.168
+      },
       "palette": {
         "light": {
           "seeds": {
@@ -371,6 +396,18 @@
       "supportsHatToggle": false,
       "defaultHatOn": false,
       "badgeColor": "#6A52A8",
+      "pillLabel": {
+        "light": "奶白 · 薰衣草",
+        "dark": "星夜薰衣草"
+      },
+      "auraRgb": [
+        184,
+        162,
+        242
+      ],
+      "headTopRatio": {
+        "default": 0.168
+      },
       "palette": {
         "light": {
           "seeds": {
@@ -513,6 +550,990 @@
               }
             }
           }
+        }
+      }
+    },
+    {
+      "id": "mist-trench",
+      "name": "星雾风衣",
+      "subtitle": "半透星雾风衣 · 奶白百褶短裙",
+      "enabled": true,
+      "supportsHatToggle": false,
+      "defaultHatOn": false,
+      "badgeColor": "#53589A",
+      "pillLabel": {
+        "light": "奶白 · 雾银",
+        "dark": "星夜雾银"
+      },
+      "auraRgb": [
+        174,
+        182,
+        240
+      ],
+      "headTopRatio": {
+        "default": 0.168
+      },
+      "palette": {
+        "light": {
+          "seeds": {
+            "background": "#FAF6F2",
+            "foreground": "#282538",
+            "primary": "#4D5494",
+            "primaryForeground": "#FAF9FD",
+            "codeForeground": "#5A458C",
+            "sidebar": "#F2F1F7",
+            "card": "#FFFFFF",
+            "homeGlow": "#C5C8E646",
+            "border": "#C5C4DC66",
+            "cardBorder": "#CBC8DF7A",
+            "sidebarStrong": "#E9E7F2",
+            "cardStrong": "#FFFDFA",
+            "borderStrong": "#9294B88C",
+            "cardBorderStrong": "#9596BA9E",
+            "link": "#444C91",
+            "success": "#216A67",
+            "warning": "#8A591D",
+            "error": "#A63458"
+          },
+          "syntax": {
+            "comment": "#696780",
+            "punctuation": "#585670",
+            "property": "#474E92",
+            "deleted": "#A63458",
+            "inserted": "#216A67",
+            "tag": "#684492",
+            "constant": "#86486E",
+            "number": "#8A591D",
+            "string": "#246964",
+            "attrName": "#5B4D99",
+            "builtin": "#3B5B96",
+            "operator": "#545276",
+            "variable": "#282538",
+            "attrValue": "#246964",
+            "keyword": "#654291",
+            "function": "#424C94",
+            "className": "#86551E",
+            "regex": "#983A60"
+          },
+          "ui": {
+            "accent": "#4D5494",
+            "accentInk": "#FAF9FD",
+            "accentSoft": "#ECECF8",
+            "border": "#D1D0E4",
+            "stitch": "#9698C2",
+            "cardActive": "#F3F3FB",
+            "segBg": "#EEEDF6",
+            "switchBg": "#D6D5E8",
+            "goldGlow": "rgba(198, 196, 232, 0.32)"
+          }
+        },
+        "dark": {
+          "seeds": {
+            "background": "#161224",
+            "foreground": "#F0EFF8",
+            "primary": "#A6AFF2",
+            "primaryForeground": "#131224",
+            "codeForeground": "#D8C8F6",
+            "sidebar": "#121020",
+            "card": "#1F1C34",
+            "homeGlow": "#A6AFF238",
+            "border": "#BCC0E633",
+            "cardBorder": "#C6CAE840",
+            "sidebarStrong": "#0F0D1C",
+            "cardStrong": "#26233E",
+            "borderStrong": "#C6CAE85C",
+            "cardBorderStrong": "#D2D5F070",
+            "link": "#B4BCFA",
+            "success": "#7DD2CA",
+            "warning": "#ECC584",
+            "error": "#F59CB6"
+          },
+          "syntax": {
+            "comment": "#9FA0BE",
+            "punctuation": "#BFC0DA",
+            "property": "#B2BCFA",
+            "deleted": "#F59CB6",
+            "inserted": "#7DD2CA",
+            "tag": "#D8B4F6",
+            "constant": "#EEB4D6",
+            "number": "#ECC584",
+            "string": "#88D8CE",
+            "attrName": "#C6BAFA",
+            "builtin": "#9EC4FA",
+            "operator": "#CECEF0",
+            "variable": "#F0EFF8",
+            "attrValue": "#88D8CE",
+            "keyword": "#D2B0F8",
+            "function": "#ADB8FC",
+            "className": "#F0CC90",
+            "regex": "#F2A6C6"
+          },
+          "ui": {
+            "accent": "#A6AFF2",
+            "accentInk": "#131224",
+            "accentSoft": "rgba(166, 175, 242, 0.18)",
+            "border": "rgba(198, 202, 232, 0.30)",
+            "stitch": "#B6BCE6",
+            "cardActive": "#2D2A4A",
+            "segBg": "#1B1830",
+            "switchBg": "#39365E",
+            "goldGlow": "rgba(198, 206, 246, 0.30)"
+          }
+        }
+      },
+      "variants": {
+        "default": {
+          "label": "默认",
+          "overlay": {
+            "smooth": "assets/outfits/mist-trench/default/idle-smooth.webp",
+            "stopmotion": "assets/outfits/mist-trench/default/idle-stopmotion.webp",
+            "reactions": {
+              "smug": {
+                "label": "得意眯眼笑",
+                "src": "assets/outfits/mist-trench/default/react-smug.webp",
+                "durationMs": 1450
+              },
+              "pout": {
+                "label": "微微鼓脸抖猫耳",
+                "src": "assets/outfits/mist-trench/default/react-pout.webp",
+                "durationMs": 1450
+              },
+              "shy": {
+                "label": "害羞脸红晃尾巴",
+                "src": "assets/outfits/mist-trench/default/react-shy.webp",
+                "durationMs": 1500
+              },
+              "happy": {
+                "label": "开心轻弹跳起",
+                "src": "assets/outfits/mist-trench/default/react-happy.webp",
+                "durationMs": 1400
+              },
+              "eyeroll": {
+                "label": "嫌弃翻白眼",
+                "src": "assets/outfits/mist-trench/default/react-eyeroll.webp",
+                "durationMs": 1800
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cloud-pajama",
+      "name": "云朵睡衣",
+      "subtitle": "天蓝软绒睡衣 · 星纹眼罩家居",
+      "enabled": true,
+      "supportsHatToggle": false,
+      "defaultHatOn": false,
+      "badgeColor": "#2768A6",
+      "pillLabel": {
+        "light": "奶白 · 云蓝",
+        "dark": "星夜云蓝"
+      },
+      "auraRgb": [
+        134,
+        198,
+        244
+      ],
+      "headTopRatio": {
+        "default": 0.168
+      },
+      "palette": {
+        "light": {
+          "seeds": {
+            "background": "#FAF6F2",
+            "foreground": "#222B3A",
+            "primary": "#2364A1",
+            "primaryForeground": "#F8FBFE",
+            "codeForeground": "#484E9A",
+            "sidebar": "#F0F4F9",
+            "card": "#FFFFFF",
+            "homeGlow": "#B6D8F448",
+            "border": "#BCCEE266",
+            "cardBorder": "#C2D3E67A",
+            "sidebarStrong": "#E5EEF7",
+            "cardStrong": "#FFFDFA",
+            "borderStrong": "#82A2C68C",
+            "cardBorderStrong": "#86A4C8A8",
+            "link": "#1E5E9C",
+            "success": "#1F6A64",
+            "warning": "#8A591C",
+            "error": "#A6355A"
+          },
+          "syntax": {
+            "comment": "#5F6F85",
+            "punctuation": "#516075",
+            "property": "#22609C",
+            "deleted": "#A6355A",
+            "inserted": "#1F6A64",
+            "tag": "#524C9B",
+            "constant": "#85496F",
+            "number": "#8A591C",
+            "string": "#216960",
+            "attrName": "#2B6296",
+            "builtin": "#305B9E",
+            "operator": "#4E617D",
+            "variable": "#222B3A",
+            "attrValue": "#216960",
+            "keyword": "#4C4799",
+            "function": "#1E5F9B",
+            "className": "#86561D",
+            "regex": "#983B60"
+          },
+          "ui": {
+            "accent": "#2364A1",
+            "accentInk": "#F8FBFE",
+            "accentSoft": "#E7F2FB",
+            "border": "#C5D7EA",
+            "stitch": "#80A6CE",
+            "cardActive": "#EFF6FC",
+            "segBg": "#EAF2FA",
+            "switchBg": "#CBDCEB",
+            "goldGlow": "rgba(138, 194, 240, 0.34)"
+          }
+        },
+        "dark": {
+          "seeds": {
+            "background": "#161224",
+            "foreground": "#EEF4FA",
+            "primary": "#84C6F6",
+            "primaryForeground": "#0E1926",
+            "codeForeground": "#C8D6FA",
+            "sidebar": "#111022",
+            "card": "#1D1E36",
+            "homeGlow": "#84C6F638",
+            "border": "#9CC4E833",
+            "cardBorder": "#A6CCE840",
+            "sidebarStrong": "#0E0D1D",
+            "cardStrong": "#232540",
+            "borderStrong": "#A8CEF05C",
+            "cardBorderStrong": "#B4D6F570",
+            "link": "#94D0FA",
+            "success": "#7AD4C4",
+            "warning": "#EFC784",
+            "error": "#F69CB6"
+          },
+          "syntax": {
+            "comment": "#94ABC4",
+            "punctuation": "#B4C7DC",
+            "property": "#8ECEFA",
+            "deleted": "#F69CB6",
+            "inserted": "#7AD4C4",
+            "tag": "#C6B6FA",
+            "constant": "#F0B4D4",
+            "number": "#EFC784",
+            "string": "#84DACB",
+            "attrName": "#9ED4FA",
+            "builtin": "#96C4FA",
+            "operator": "#BFD2E8",
+            "variable": "#EEF4FA",
+            "attrValue": "#84DACB",
+            "keyword": "#B8B8FA",
+            "function": "#8CCCF9",
+            "className": "#F2CE8E",
+            "regex": "#F2A6C4"
+          },
+          "ui": {
+            "accent": "#84C6F6",
+            "accentInk": "#0E1926",
+            "accentSoft": "rgba(132, 198, 246, 0.18)",
+            "border": "rgba(156, 196, 232, 0.32)",
+            "stitch": "#9AC4E6",
+            "cardActive": "#252C49",
+            "segBg": "#171A32",
+            "switchBg": "#2F3E5B",
+            "goldGlow": "rgba(132, 198, 246, 0.30)"
+          }
+        }
+      },
+      "variants": {
+        "default": {
+          "label": "默认",
+          "overlay": {
+            "smooth": "assets/outfits/cloud-pajama/default/idle-smooth.webp",
+            "stopmotion": "assets/outfits/cloud-pajama/default/idle-stopmotion.webp",
+            "reactions": {
+              "smug": {
+                "label": "得意眯眼笑",
+                "src": "assets/outfits/cloud-pajama/default/react-smug.webp",
+                "durationMs": 1450
+              },
+              "pout": {
+                "label": "微微鼓脸抖猫耳",
+                "src": "assets/outfits/cloud-pajama/default/react-pout.webp",
+                "durationMs": 1450
+              },
+              "shy": {
+                "label": "害羞脸红晃尾巴",
+                "src": "assets/outfits/cloud-pajama/default/react-shy.webp",
+                "durationMs": 1500
+              },
+              "happy": {
+                "label": "开心轻弹跳起",
+                "src": "assets/outfits/cloud-pajama/default/react-happy.webp",
+                "durationMs": 1400
+              },
+              "eyeroll": {
+                "label": "嫌弃翻白眼",
+                "src": "assets/outfits/cloud-pajama/default/react-eyeroll.webp",
+                "durationMs": 1800
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "red-dragon",
+      "name": "赤鳞恶龙",
+      "subtitle": "炽红龙鳞连体衣 · 龙翼可摘帽",
+      "enabled": true,
+      "supportsHatToggle": true,
+      "defaultHatOn": true,
+      "badgeColor": "#A83444",
+      "pillLabel": {
+        "light": "奶白 · 炽红",
+        "dark": "星夜赤龙"
+      },
+      "auraRgb": [
+        238,
+        138,
+        148
+      ],
+      "headTopRatio": {
+        "default": 0.168,
+        "hat_on": 0.122
+      },
+      "palette": {
+        "light": {
+          "seeds": {
+            "background": "#FAF6F2",
+            "foreground": "#342228",
+            "primary": "#A63242",
+            "primaryForeground": "#FFF9F9",
+            "codeForeground": "#88491C",
+            "sidebar": "#F8F0F0",
+            "card": "#FFFFFF",
+            "homeGlow": "#EAB8BE48",
+            "border": "#DFC0C466",
+            "cardBorder": "#E0C2B87A",
+            "sidebarStrong": "#F2E4E4",
+            "cardStrong": "#FFFDFA",
+            "borderStrong": "#BD8B928C",
+            "cardBorderStrong": "#BA8D84A8",
+            "link": "#9E2E3E",
+            "success": "#216A61",
+            "warning": "#8A5616",
+            "error": "#A82A48"
+          },
+          "syntax": {
+            "comment": "#7A6268",
+            "punctuation": "#6A5359",
+            "property": "#983344",
+            "deleted": "#A82A48",
+            "inserted": "#216A61",
+            "tag": "#8C4C1A",
+            "constant": "#923D58",
+            "number": "#8A5616",
+            "string": "#23695E",
+            "attrName": "#864652",
+            "builtin": "#3D5A92",
+            "operator": "#6C5058",
+            "variable": "#342228",
+            "attrValue": "#23695E",
+            "keyword": "#9C3042",
+            "function": "#8A4D18",
+            "className": "#8A5316",
+            "regex": "#A03252"
+          },
+          "ui": {
+            "accent": "#A63242",
+            "accentInk": "#FFF9F9",
+            "accentSoft": "#FBECEE",
+            "border": "#E2C6CA",
+            "stitch": "#C48A92",
+            "cardActive": "#FDF2F3",
+            "segBg": "#F7EBEB",
+            "switchBg": "#E6CDD0",
+            "goldGlow": "rgba(232, 168, 128, 0.34)"
+          }
+        },
+        "dark": {
+          "seeds": {
+            "background": "#161224",
+            "foreground": "#F7EFF2",
+            "primary": "#F294A0",
+            "primaryForeground": "#220F16",
+            "codeForeground": "#F2CC8E",
+            "sidebar": "#140F20",
+            "card": "#241A32",
+            "homeGlow": "#F294A038",
+            "border": "#E0A8B433",
+            "cardBorder": "#E2B6A840",
+            "sidebarStrong": "#100B1B",
+            "cardStrong": "#2C1F3B",
+            "borderStrong": "#E4B2BC5C",
+            "cardBorderStrong": "#E6BEB070",
+            "link": "#F7A6B0",
+            "success": "#7CD4C4",
+            "warning": "#F2CA82",
+            "error": "#F99CB2"
+          },
+          "syntax": {
+            "comment": "#B296A4",
+            "punctuation": "#CFB4C2",
+            "property": "#F6A4AE",
+            "deleted": "#F99CB2",
+            "inserted": "#7CD4C4",
+            "tag": "#F2CC8A",
+            "constant": "#F4B0C8",
+            "number": "#F2CA82",
+            "string": "#88DACB",
+            "attrName": "#F2B6A2",
+            "builtin": "#9EC2FA",
+            "operator": "#DFC2CE",
+            "variable": "#F7EFF2",
+            "attrValue": "#88DACB",
+            "keyword": "#F49EA8",
+            "function": "#F2CA88",
+            "className": "#F4D090",
+            "regex": "#F6A4BE"
+          },
+          "ui": {
+            "accent": "#F294A0",
+            "accentInk": "#220F16",
+            "accentSoft": "rgba(242, 148, 160, 0.18)",
+            "border": "rgba(224, 168, 180, 0.30)",
+            "stitch": "#D69AA6",
+            "cardActive": "#3A2644",
+            "segBg": "#21162E",
+            "switchBg": "#4A314E",
+            "goldGlow": "rgba(242, 198, 134, 0.32)"
+          }
+        }
+      },
+      "variants": {
+        "hat_on": {
+          "label": "戴帽",
+          "overlay": {
+            "smooth": "assets/outfits/red-dragon/hat_on/idle-smooth.webp",
+            "stopmotion": "assets/outfits/red-dragon/hat_on/idle-stopmotion.webp",
+            "reactions": {
+              "smug": {
+                "label": "得意眯眼笑",
+                "src": "assets/outfits/red-dragon/hat_on/react-smug.webp",
+                "durationMs": 1450
+              },
+              "pout": {
+                "label": "微微鼓脸抖猫耳",
+                "src": "assets/outfits/red-dragon/hat_on/react-pout.webp",
+                "durationMs": 1450
+              },
+              "shy": {
+                "label": "害羞脸红晃尾巴",
+                "src": "assets/outfits/red-dragon/hat_on/react-shy.webp",
+                "durationMs": 1500
+              },
+              "happy": {
+                "label": "开心轻弹跳起",
+                "src": "assets/outfits/red-dragon/hat_on/react-happy.webp",
+                "durationMs": 1400
+              },
+              "eyeroll": {
+                "label": "嫌弃翻白眼",
+                "src": "assets/outfits/red-dragon/hat_on/react-eyeroll.webp",
+                "durationMs": 1800
+              }
+            }
+          }
+        },
+        "hat_off": {
+          "label": "摘帽",
+          "overlay": {
+            "smooth": "assets/outfits/red-dragon/hat_off/idle-smooth.webp",
+            "stopmotion": "assets/outfits/red-dragon/hat_off/idle-stopmotion.webp",
+            "reactions": {
+              "smug": {
+                "label": "得意眯眼笑",
+                "src": "assets/outfits/red-dragon/hat_off/react-smug.webp",
+                "durationMs": 1450
+              },
+              "pout": {
+                "label": "微微鼓脸抖猫耳",
+                "src": "assets/outfits/red-dragon/hat_off/react-pout.webp",
+                "durationMs": 1450
+              },
+              "shy": {
+                "label": "害羞脸红晃尾巴",
+                "src": "assets/outfits/red-dragon/hat_off/react-shy.webp",
+                "durationMs": 1500
+              },
+              "happy": {
+                "label": "开心轻弹跳起",
+                "src": "assets/outfits/red-dragon/hat_off/react-happy.webp",
+                "durationMs": 1400
+              },
+              "eyeroll": {
+                "label": "嫌弃翻白眼",
+                "src": "assets/outfits/red-dragon/hat_off/react-eyeroll.webp",
+                "durationMs": 1800
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "chibi-witch",
+      "name": "Q 版经典魔女",
+      "subtitle": "满星解禁 · 旅人本尊形态",
+      "enabled": true,
+      "unlockStars": 5,
+      "hasEntrance": true,
+      "supportsHatToggle": false,
+      "defaultHatOn": false,
+      "badgeColor": "#C6963A",
+      "pillLabel": {
+        "light": "满星 · 紫金",
+        "dark": "满星本尊"
+      },
+      "auraRgb": [
+        228,
+        194,
+        126
+      ],
+      "headTopRatio": {
+        "default": 0.045
+      },
+      "palette": {
+        "light": {
+          "seeds": {
+            "background": "#FAF6F2",
+            "foreground": "#2D213B",
+            "primary": "#6E49A6",
+            "primaryForeground": "#FFFDF8",
+            "codeForeground": "#825518",
+            "sidebar": "#F5EFF8",
+            "card": "#FFFFFF",
+            "homeGlow": "#DFC6904A",
+            "border": "#D4C2DC66",
+            "cardBorder": "#DAC6A47A",
+            "sidebarStrong": "#ECE2F2",
+            "cardStrong": "#FFFDFA",
+            "borderStrong": "#A48CB88C",
+            "cardBorderStrong": "#B2966CA8",
+            "link": "#6040A0",
+            "success": "#216A64",
+            "warning": "#8A5616",
+            "error": "#A8325C"
+          },
+          "syntax": {
+            "comment": "#726384",
+            "punctuation": "#605172",
+            "property": "#62439E",
+            "deleted": "#A8325C",
+            "inserted": "#216A64",
+            "tag": "#825418",
+            "constant": "#8D4872",
+            "number": "#8A5616",
+            "string": "#246960",
+            "attrName": "#6B4A9E",
+            "builtin": "#42589C",
+            "operator": "#604E78",
+            "variable": "#2D213B",
+            "attrValue": "#246960",
+            "keyword": "#743B94",
+            "function": "#805218",
+            "className": "#865416",
+            "regex": "#9C3A62"
+          },
+          "ui": {
+            "accent": "#6E49A6",
+            "accentInk": "#FFFDF8",
+            "accentSoft": "#F3ECFA",
+            "border": "#DAC9E4",
+            "stitch": "#B69676",
+            "cardActive": "#F7F1FC",
+            "segBg": "#F1EBF7",
+            "switchBg": "#DFD2EA",
+            "goldGlow": "rgba(222, 184, 102, 0.38)"
+          }
+        },
+        "dark": {
+          "seeds": {
+            "background": "#161224",
+            "foreground": "#F6F1FA",
+            "primary": "#ECCB82",
+            "primaryForeground": "#1C1328",
+            "codeForeground": "#DFC2FA",
+            "sidebar": "#130F21",
+            "card": "#221B36",
+            "homeGlow": "#ECCB823C",
+            "border": "#D4B8E433",
+            "cardBorder": "#E4C89244",
+            "sidebarStrong": "#0F0B1C",
+            "cardStrong": "#292041",
+            "borderStrong": "#DCC2EC5C",
+            "cardBorderStrong": "#ECCE9872",
+            "link": "#F4D694",
+            "success": "#7CD4C8",
+            "warning": "#F2CA82",
+            "error": "#F69EB8"
+          },
+          "syntax": {
+            "comment": "#A899BE",
+            "punctuation": "#C8BADB",
+            "property": "#C8B2FA",
+            "deleted": "#F69EB8",
+            "inserted": "#7CD4C8",
+            "tag": "#F2CE88",
+            "constant": "#F2B4D8",
+            "number": "#F2CA82",
+            "string": "#8AD8CC",
+            "attrName": "#D6BEFC",
+            "builtin": "#A6C2FC",
+            "operator": "#D8CBEE",
+            "variable": "#F6F1FA",
+            "attrValue": "#8AD8CC",
+            "keyword": "#E0AEFA",
+            "function": "#F4D28E",
+            "className": "#F6D696",
+            "regex": "#F4A6C8"
+          },
+          "ui": {
+            "accent": "#ECCB82",
+            "accentInk": "#1C1328",
+            "accentSoft": "rgba(236, 203, 130, 0.18)",
+            "border": "rgba(228, 200, 146, 0.34)",
+            "stitch": "#D6BA8C",
+            "cardActive": "#34294F",
+            "segBg": "#1D1732",
+            "switchBg": "#42355F",
+            "goldGlow": "rgba(236, 203, 130, 0.38)"
+          }
+        }
+      },
+      "variants": {
+        "default": {
+          "label": "默认",
+          "overlay": {
+            "smooth": "assets/outfits/chibi-witch/default/idle-smooth.webp",
+            "stopmotion": "assets/outfits/chibi-witch/default/idle-stopmotion.webp",
+            "reactions": {
+              "smug": {
+                "label": "得意眯眼笑",
+                "src": "assets/outfits/chibi-witch/default/react-smug.webp",
+                "durationMs": 1450
+              },
+              "pout": {
+                "label": "微微鼓脸抖猫耳",
+                "src": "assets/outfits/chibi-witch/default/react-pout.webp",
+                "durationMs": 1450
+              },
+              "shy": {
+                "label": "害羞脸红晃尾巴",
+                "src": "assets/outfits/chibi-witch/default/react-shy.webp",
+                "durationMs": 1500
+              },
+              "happy": {
+                "label": "开心轻弹跳起",
+                "src": "assets/outfits/chibi-witch/default/react-happy.webp",
+                "durationMs": 1400
+              },
+              "eyeroll": {
+                "label": "嫌弃翻白眼",
+                "src": "assets/outfits/chibi-witch/default/react-eyeroll.webp",
+                "durationMs": 1800
+              }
+            },
+            "entrance": {
+              "label": "星辉登场",
+              "src": "assets/outfits/chibi-witch/default/entrance.webp",
+              "durationMs": 1550
+            }
+          }
+        }
+      }
+    }
+  ],
+  "accessories": [
+    {
+      "id": "star-hairpin",
+      "name": "星芒小发卡",
+      "subtitle": "刘海侧边 · 鎏金紫晶发饰",
+      "unlockStars": 1,
+      "badgeColor": "#C4A8F4",
+      "src": "assets/accessories/star-hairpin.png",
+      "floatAmp": 0.0,
+      "floatSpeed": 0.0,
+      "anchors": {
+        "default": {
+          "x": 0.378,
+          "y": 0.365,
+          "scale": 0.132,
+          "rotate": -14
+        },
+        "hat_on": {
+          "x": 0.376,
+          "y": 0.372,
+          "scale": 0.132,
+          "rotate": -14
+        },
+        "red-dragon/hat_on": {
+          "x": 0.398,
+          "y": 0.388,
+          "scale": 0.118,
+          "rotate": -16
+        },
+        "chibi-witch": {
+          "x": 0.395,
+          "y": 0.29,
+          "scale": 0.115,
+          "rotate": -16
+        }
+      }
+    },
+    {
+      "id": "mini-crown",
+      "name": "鎏金小王冠",
+      "subtitle": "头顶斜戴 · 丝绒紫晶王冠",
+      "unlockStars": 2,
+      "badgeColor": "#ECC36A",
+      "src": "assets/accessories/mini-crown.png",
+      "floatAmp": 0.0,
+      "floatSpeed": 0.0,
+      "anchors": {
+        "default": {
+          "x": 0.535,
+          "y": 0.234,
+          "scale": 0.188,
+          "rotate": 11
+        },
+        "hat_on": {
+          "x": 0.562,
+          "y": 0.088,
+          "scale": 0.148,
+          "rotate": 12
+        },
+        "red-dragon/hat_on": {
+          "x": 0.502,
+          "y": 0.188,
+          "scale": 0.145,
+          "rotate": 4
+        },
+        "chibi-witch": {
+          "x": 0.585,
+          "y": 0.048,
+          "scale": 0.145,
+          "rotate": 14
+        }
+      }
+    },
+    {
+      "id": "stardust-halo",
+      "name": "星尘小光环",
+      "subtitle": "头顶悬浮 · 浅紫金星芒环",
+      "unlockStars": 3,
+      "badgeColor": "#F2D28B",
+      "src": "assets/accessories/stardust-halo.png",
+      "floatAmp": 0.008,
+      "floatSpeed": 2.2,
+      "anchors": {
+        "default": {
+          "x": 0.5,
+          "y": 0.118,
+          "scale": 0.365,
+          "rotate": -4
+        },
+        "hat_on": {
+          "x": 0.535,
+          "y": 0.012,
+          "scale": 0.34,
+          "rotate": 5
+        },
+        "red-dragon/hat_on": {
+          "x": 0.5,
+          "y": 0.095,
+          "scale": 0.355,
+          "rotate": -2
+        },
+        "chibi-witch": {
+          "x": 0.56,
+          "y": -0.015,
+          "scale": 0.34,
+          "rotate": 6
+        }
+      }
+    },
+    {
+      "id": "floating-grimoire",
+      "name": "悬浮星夜魔导书",
+      "subtitle": "手侧悬浮 · 旅人魔法手记",
+      "unlockStars": 4,
+      "badgeColor": "#8E72D0",
+      "src": "assets/accessories/floating-grimoire.png",
+      "floatAmp": 0.011,
+      "floatSpeed": 1.9,
+      "anchors": {
+        "default": {
+          "x": 0.818,
+          "y": 0.578,
+          "scale": 0.22,
+          "rotate": -8
+        },
+        "hat_on": {
+          "x": 0.818,
+          "y": 0.578,
+          "scale": 0.22,
+          "rotate": -8
+        },
+        "red-dragon": {
+          "x": 0.865,
+          "y": 0.565,
+          "scale": 0.205,
+          "rotate": -8
+        },
+        "chibi-witch": {
+          "x": 0.845,
+          "y": 0.565,
+          "scale": 0.205,
+          "rotate": -8
+        }
+      }
+    },
+    {
+      "id": "crescent-wand",
+      "name": "新月星杖",
+      "subtitle": "手侧悬浮 · 鎏金新月小魔杖",
+      "unlockStars": 10,
+      "badgeColor": "#EBC66E",
+      "layer": "front",
+      "src": "assets/accessories/crescent-wand.png",
+      "floatAmp": 0.011,
+      "floatSpeed": 2.0,
+      "anchors": {
+        "default": {
+          "x": 0.175,
+          "y": 0.585,
+          "scale": 0.225,
+          "rotate": 14
+        },
+        "hat_on": {
+          "x": 0.175,
+          "y": 0.585,
+          "scale": 0.225,
+          "rotate": 14
+        },
+        "red-dragon": {
+          "x": 0.125,
+          "y": 0.565,
+          "scale": 0.205,
+          "rotate": 14
+        },
+        "chibi-witch": {
+          "x": 0.155,
+          "y": 0.565,
+          "scale": 0.205,
+          "rotate": 14
+        }
+      }
+    },
+    {
+      "id": "starlight-butterfly",
+      "name": "流金星蝶",
+      "subtitle": "耳畔轻舞 · 琉璃星光蝴蝶",
+      "unlockStars": 20,
+      "badgeColor": "#C4A6F6",
+      "layer": "front",
+      "src": "assets/accessories/starlight-butterfly.png",
+      "floatAmp": 0.01,
+      "floatSpeed": 2.8,
+      "anchors": {
+        "default": {
+          "x": 0.715,
+          "y": 0.22,
+          "scale": 0.165,
+          "rotate": 6
+        },
+        "hat_on": {
+          "x": 0.735,
+          "y": 0.145,
+          "scale": 0.155,
+          "rotate": 10
+        },
+        "red-dragon/hat_on": {
+          "x": 0.715,
+          "y": 0.215,
+          "scale": 0.155,
+          "rotate": 6
+        },
+        "chibi-witch": {
+          "x": 0.775,
+          "y": 0.145,
+          "scale": 0.15,
+          "rotate": 10
+        }
+      }
+    },
+    {
+      "id": "celestial-sigil",
+      "name": "星盘背环",
+      "subtitle": "身后光阵 · 浅紫金星象法阵",
+      "unlockStars": 30,
+      "badgeColor": "#ECCB80",
+      "layer": "back",
+      "src": "assets/accessories/celestial-sigil.png",
+      "floatAmp": 0.004,
+      "floatSpeed": 1.2,
+      "anchors": {
+        "default": {
+          "x": 0.5,
+          "y": 0.455,
+          "scale": 0.72,
+          "rotate": 0
+        },
+        "hat_on": {
+          "x": 0.5,
+          "y": 0.455,
+          "scale": 0.72,
+          "rotate": 0
+        },
+        "chibi-witch": {
+          "x": 0.5,
+          "y": 0.44,
+          "scale": 0.72,
+          "rotate": 0
+        }
+      }
+    },
+    {
+      "id": "star-lantern",
+      "name": "星愿提灯",
+      "subtitle": "身侧悬浮 · 暖金微光星灯",
+      "unlockStars": 40,
+      "badgeColor": "#F5D488",
+      "layer": "front",
+      "src": "assets/accessories/star-lantern.png",
+      "floatAmp": 0.011,
+      "floatSpeed": 1.7,
+      "anchors": {
+        "default": {
+          "x": 0.175,
+          "y": 0.345,
+          "scale": 0.195,
+          "rotate": -5
+        },
+        "hat_on": {
+          "x": 0.175,
+          "y": 0.345,
+          "scale": 0.195,
+          "rotate": -5
+        },
+        "chibi-witch": {
+          "x": 0.16,
+          "y": 0.365,
+          "scale": 0.18,
+          "rotate": -5
         }
       }
     }

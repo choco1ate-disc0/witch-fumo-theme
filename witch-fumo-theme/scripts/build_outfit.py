@@ -52,9 +52,49 @@ STOPMOTION_SPEC: list[tuple[int, int]] = [
 ]
 
 
-def load_rgba(path: Path) -> np.ndarray:
-    im = Image.open(path).convert("RGBA")
-    return np.array(im, dtype=np.uint8)
+def load_rgba(path: Path, frame_idx: int = 0) -> np.ndarray:
+    with Image.open(path) as im:
+        if frame_idx > 0 and getattr(im, "n_frames", 1) > frame_idx:
+            im.seek(frame_idx)
+        return np.array(im.convert("RGBA"), dtype=np.uint8)
+
+
+def normalize_master_to_reference(
+    master_rgba: np.ndarray,
+    ref_rgba: np.ndarray,
+    target_size: int = 820,
+    is_hat_on: bool = False,
+) -> np.ndarray:
+    """Scale and anchor a new Fumo master cutout onto the exact reference doll framing."""
+    ref_sq = place_in_unified_square(ref_rgba, target_size=target_size)
+    rx0, ry0, rx1, ry1 = foreground_bbox(ref_sq)
+    rw, rh = max(1, rx1 - rx0), max(1, ry1 - ry0)
+    rcx = int(round((rx0 + rx1) * 0.5))
+
+    mx0, my0, mx1, my1 = foreground_bbox(master_rgba)
+    mw, mh = max(1, mx1 - mx0), max(1, my1 - my0)
+    crop = master_rgba[my0:my1, mx0:mx1]
+
+    if is_hat_on:
+        # For hooded/hatted variants, match body width/lower silhouette rather than total height so hood rises naturally.
+        s = min(rw / float(mw), (rh * 1.12) / float(mh))
+    else:
+        s = rh / float(mh)
+
+    nw = max(1, int(round(mw * s)))
+    nh = max(1, int(round(mh * s)))
+    scaled = cv2.resize(crop, (nw, nh), interpolation=cv2.INTER_LANCZOS4)
+
+    canvas = np.zeros((target_size, target_size, 4), dtype=np.uint8)
+    tx0 = rcx - nw // 2
+    ty0 = ry1 - nh
+    sx0, sy0 = max(0, -tx0), max(0, -ty0)
+    ex0, ey0 = max(0, tx0), max(0, ty0)
+    cw = min(nw - sx0, target_size - ex0)
+    ch = min(nh - sy0, target_size - ey0)
+    if cw > 0 and ch > 0:
+        canvas[ey0:ey0 + ch, ex0:ex0 + cw] = scaled[sy0:sy0 + ch, sx0:sx0 + cw]
+    return canvas
 
 
 def detect_backdrop_mode(rgba: np.ndarray) -> str:
@@ -115,12 +155,14 @@ def extract_foreground_rgba(rgba: np.ndarray, bg_key: str = "auto") -> np.ndarra
     border_labels = border_labels[border_labels != 0]
     exterior_bg = np.isin(labels, border_labels)
 
-    # Also detect enclosed pure chroma-green pockets (e.g. inside dangling gold star charm ring).
+    # Also detect enclosed pure chroma-green pockets (e.g. inside dangling star charm ring or narrow hair wisps).
     if mode == "green":
         r_f = rgb[:, :, 0].astype(np.float32)
         g_f = rgb[:, :, 1].astype(np.float32)
         b_f = rgb[:, :, 2].astype(np.float32)
-        pure_green_hole = (dist_lab < 22.0) & ((g_f - np.maximum(r_f, b_f)) > 55.0)
+        green_ex = g_f - np.maximum(r_f, b_f)
+        lime_hue = (hsv[:, :, 0] >= 42) & (hsv[:, :, 0] <= 86) & (hsv[:, :, 1] >= 75)
+        pure_green_hole = ((dist_lab < 32.0) & (green_ex > 40.0)) | (lime_hue & (green_ex > 36.0))
         exterior_bg = exterior_bg | pure_green_hole
 
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
@@ -230,10 +272,14 @@ def ecc_align_patch(
     roi_norm: tuple[float, float, float, float],
     feather_px: int = 12,
     use_anchor_frame: bool = True,
+    skip_prealign: bool = False,
 ) -> np.ndarray:
     """Subpixel ECC-align donor onto master using stable surrounding face/bangs landmarks, then blend ROI."""
     h, w = master_rgba.shape[:2]
-    donor_aligned_coarse = prealign_donor_to_master(master_rgba, donor_rgba)
+    if skip_prealign and donor_rgba.shape == master_rgba.shape:
+        donor_aligned_coarse = donor_rgba.copy()
+    else:
+        donor_aligned_coarse = prealign_donor_to_master(master_rgba, donor_rgba)
 
     master_gray = cv2.cvtColor(master_rgba[:, :, :3], cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
     donor_gray = cv2.cvtColor(donor_aligned_coarse[:, :, :3], cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
@@ -263,11 +309,16 @@ def ecc_align_patch(
     warp = np.eye(2, 3, dtype=np.float32)
     criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 150, 1e-6)
     aligned_ok = False
-    for motion in (cv2.MOTION_AFFINE, cv2.MOTION_EUCLIDEAN, cv2.MOTION_TRANSLATION):
+    # For same-frame expression transfers (skip_prealign=True), use pure translation so eyes never tilt/shear.
+    motion_candidates = (
+        (cv2.MOTION_TRANSLATION,)
+        if skip_prealign
+        else (cv2.MOTION_AFFINE, cv2.MOTION_EUCLIDEAN, cv2.MOTION_TRANSLATION)
+    )
+    for motion in motion_candidates:
         try:
             warp_try = np.eye(2, 3, dtype=np.float32)
             cv2.findTransformECC(tpl, inp, warp_try, motion, criteria, ecc_mask, 5)
-            # Sanity bounds: small subpixel/few-pixel shift, minimal scale distortion
             sx = math.hypot(warp_try[0, 0], warp_try[1, 0])
             sy = math.hypot(warp_try[0, 1], warp_try[1, 1])
             if 0.88 <= sx <= 1.12 and 0.88 <= sy <= 1.12 and abs(warp_try[0, 2]) < w * 0.09 and abs(warp_try[1, 2]) < h * 0.09:
@@ -315,11 +366,12 @@ def ecc_align_patch(
     return blended
 
 
-def extract_tail_and_body_layers(rgba: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
-    """Split protruding lower-left plush cat tail behind the cloak hem into an independent layer.
+def compute_tail_rig(rgba: np.ndarray) -> tuple[np.ndarray, float, float] | None:
+    """Build a C1-continuous, crack-free tail wag weight field (0 on body/cloak, 1 at free tail tip).
 
-    Returns (tail_layer, body_layer) where body_layer sits cleanly over tail_layer so
-    tail wagging never distorts the witch cloak, lilac hem, sleeve, or boots.
+    Returns (weight_map_float32, root_x_px, root_y_px) or None if no protruding lower-left cat tail exists.
+    Because this weight map is applied inside the SAME single cv2.remap as the body with exact weight=0
+    along the cloak/body boundary, it is mathematically impossible for a seam crack or tear to appear.
     """
     h, w = rgba.shape[:2]
     hsv = cv2.cvtColor(rgba[:, :, :3], cv2.COLOR_RGB2HSV)
@@ -327,59 +379,85 @@ def extract_tail_and_body_layers(rgba: np.ndarray) -> tuple[np.ndarray, np.ndarr
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     xn, yn = xx / float(w), yy / float(h)
 
-    cloak_line_x = 0.342 - (yn - 0.770) * ((0.342 - 0.292) / (0.875 - 0.770))
-    # Silver-white plush cat tail is low-saturation & bright; exclude saturated/dark skirts across all outfits
+    # Protruding silver-white plush/anime cat tail sits on the lower-left (supports both seated Fumo & standing Chibi)
+    # Cloak/skirt boundary slopes smoothly from (0.345, 0.72) down to (0.295, 0.89)
+    cloak_line_x = 0.348 - np.clip(yn - 0.700, 0.0, 0.25) * 0.24
     is_outfit_fabric = (
-        ((hsv[:, :, 0] >= 120) & (hsv[:, :, 0] <= 174) & (hsv[:, :, 1] >= 36))
+        ((hsv[:, :, 0] >= 115) & (hsv[:, :, 0] <= 176) & (hsv[:, :, 1] >= 34))
         | (hsv[:, :, 1] >= 46)
-        | (hsv[:, :, 2] < 72)
+        | (hsv[:, :, 2] < 82)
     )
-    tail_region = (xn >= 0.17) & (xn <= cloak_line_x) & (yn >= 0.768) & (yn <= 0.900)
-    tail_seed = tail_region & (a > 8) & (~is_outfit_fabric)
+    tail_zone = (xn >= 0.12) & (xn <= cloak_line_x) & (yn >= 0.67) & (yn <= 0.92)
+    tail_seed = tail_zone & (a > 24) & (~is_outfit_fabric)
 
     k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
     closed = cv2.morphologyEx(tail_seed.astype(np.uint8), cv2.MORPH_CLOSE, k_close)
-    closed = (closed > 0) & (a > 4) & (~is_outfit_fabric) & (yn >= 0.764) & (xn <= cloak_line_x + 0.008)
+    closed = (closed > 0) & (a > 12) & (~is_outfit_fabric) & (yn >= 0.66) & (xn <= cloak_line_x + 0.012)
+
     n_lbl, labels, stats, _ = cv2.connectedComponentsWithStats(closed.astype(np.uint8), connectivity=8)
-    if n_lbl <= 1:
-        return None
-    best = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-    if stats[best, cv2.CC_STAT_AREA] < 300:
-        return None
-    tail_core = (labels == best)
+    tail_core = None
+    is_right_tail = False
+    if n_lbl > 1:
+        best = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        if stats[best, cv2.CC_STAT_AREA] >= 300:
+            tail_core = labels == best
 
-    # Expand ONLY into semi-transparent outer edge pixels to eliminate ghost hairlines without touching skirt hem
-    k_edge = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
-    tail_expanded = cv2.dilate(tail_core.astype(np.uint8), k_edge, iterations=1) > 0
-    tail_full = tail_core | (tail_expanded & (a < 235) & (~is_outfit_fabric) & (yn >= 0.764) & (xn <= cloak_line_x + 0.004))
+    # Fallback: detect protruding lower-right plush dragon tail when no lower-left cat tail exists
+    if tail_core is None:
+        right_zone = (xn >= 0.652) & (xn <= 0.85) & (yn >= 0.745) & (yn <= 0.875)
+        right_seed = right_zone & (a > 24)
+        r_closed = cv2.morphologyEx(right_seed.astype(np.uint8), cv2.MORPH_CLOSE, k_close) > 0
+        rn_lbl, r_labels, r_stats, _ = cv2.connectedComponentsWithStats(r_closed.astype(np.uint8), connectivity=8)
+        if rn_lbl <= 1:
+            return None
+        r_best = 1 + int(np.argmax(r_stats[1:, cv2.CC_STAT_AREA]))
+        if r_stats[r_best, cv2.CC_STAT_AREA] < 300:
+            return None
+        tail_core = r_labels == r_best
+        is_right_tail = True
 
-    tail_layer = rgba.copy()
-    tail_layer[:, :, 3] = np.clip(
-        rgba[:, :, 3].astype(np.float32) * cv2.GaussianBlur(tail_full.astype(np.float32), (3, 3), 0.7),
-        0, 255,
-    ).astype(np.uint8)
+    # Locate the exact tail root (where the protruding tail tucks behind the cloak/legs)
+    tys, txs = np.where(tail_core)
+    if is_right_tail:
+        root_x = float(np.percentile(txs, 4))
+        near_root = txs <= (root_x + w * 0.035)
+    else:
+        root_x = float(np.percentile(txs, 96))
+        near_root = txs >= (root_x - w * 0.035)
+    root_y = float(np.median(tys[near_root])) if np.any(near_root) else float(np.median(tys))
 
-    # Extend ONLY the upper tail root neck (yn <= 0.822) tucked underneath the cloak so swinging never reveals a gap
-    root_ext = tail_layer.copy()
-    for shift in range(2, 16, 2):
-        shifted = np.zeros_like(tail_layer)
-        shifted[:, shift:, :] = tail_layer[:, :-shift, :]
-        fill = (
-            (root_ext[:, :, 3] < 40)
-            & (shifted[:, :, 3] > 80)
-            & (xn > 0.285)
-            & (xn < 0.375)
-            & (yn >= 0.768)
-            & (yn <= 0.822)
-        )
-        root_ext[fill] = shifted[fill]
-    tail_layer = root_ext
+    # Distance from non-tail solid body/outfit pixels: strictly 0 on every cloak/skirt/boot pixel!
+    body_solid = (a > 20) & (~tail_core)
+    # Dilate body_solid slightly by 4px so the seam band is locked 100% rigid with the cloak hem
+    k_seam = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    body_guard = cv2.dilate(body_solid.astype(np.uint8), k_seam, iterations=1) > 0
 
-    # Strictly preserve solid cloak/lilac hem pixels while cleanly removing tail & outer halo from body_layer
-    body_remove = tail_core | (tail_expanded & (a < 235) & (yn >= 0.766) & (xn <= cloak_line_x - 0.005))
-    body_layer = rgba.copy()
-    body_layer[:, :, 3] = np.where(body_remove, 0, rgba[:, :, 3]).astype(np.uint8)
-    return tail_layer, body_layer
+    dist_from_body = cv2.distanceTransform((~body_guard).astype(np.uint8), cv2.DIST_L2, 5)
+    ramp_px = max(32.0, w * 0.095)
+    t_body = np.clip(dist_from_body / ramp_px, 0.0, 1.0)
+    # Smootherstep C1 ramp: 0 at cloak boundary, smoothly rising to 1 toward tail tip
+    w_body = t_body * t_body * (3.0 - 2.0 * t_body)
+
+    # Also ramp smoothly with radial distance from the tail root pivot so the root bends organically
+    dist_from_root = np.hypot(xx - root_x, yy - root_y)
+    t_root = np.clip((dist_from_root - w * 0.015) / (w * 0.110), 0.0, 1.0)
+    w_root = t_root * t_root * (3.0 - 2.0 * t_root)
+
+    # Confine to tail + generous transparent exterior halo (26px) so outer fur silhouette bends without clipping
+    k_halo = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (53, 53))
+    tail_halo = cv2.dilate(tail_core.astype(np.uint8), k_halo, iterations=1).astype(np.float32)
+    tail_halo = cv2.GaussianBlur(tail_halo, (21, 21), 6.0)
+
+    weight = (w_body * w_root * tail_halo).astype(np.float32)
+    weight = cv2.GaussianBlur(weight, (25, 25), 7.5)
+    # Re-clamp exact zero on protected solid body pixels (feathering smoothly outside body_solid)
+    weight[body_solid] = 0.0
+    return weight, root_x, root_y
+
+
+def extract_tail_and_body_layers(rgba: np.ndarray) -> tuple[np.ndarray, float, float] | None:
+    """Backward-compatible wrapper returning continuous crack-free tail rig (weight_map, root_x, root_y)."""
+    return compute_tail_rig(rgba)
 
 
 def elastic_warp_frame(
@@ -388,9 +466,9 @@ def elastic_warp_frame(
     preset: str = "idle",
     tail_anchor: tuple[float, float] = (0.24, 0.81),
     ear_anchors: tuple[tuple[float, float], tuple[float, float]] = ((0.35, 0.28), (0.65, 0.28)),
-    layers: tuple[np.ndarray, np.ndarray] | None = None,
+    layers: tuple[np.ndarray, float, float] | None = None,
 ) -> np.ndarray:
-    """Apply single-step LANCZOS4 elastic deformation with cloak-isolated behind-hem tail wag."""
+    """Apply single-step LANCZOS4 continuous elastic deformation (zero-crack tail wag, hat-safe reactions)."""
     h, w = rgba.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     xn = xx / float(w)
@@ -403,85 +481,63 @@ def elastic_warp_frame(
     s1 = math.sin(phase)
     s2 = math.sin(2.0 * phase)
 
-    breath_amp = 0.0072
-    sway_amp = 0.0068
-    tail_deg = 6.2 * s2
+    breath_amp = 0.0068
+    sway_amp = 0.0062
+    tail_deg = 6.0 * s2
     hop_y = 0.0
-    ear_twitch = 0.0
     head_shake = 0.0
 
     if preset == "smug":
-        breath_amp = 0.0095
-        sway_amp = 0.0115
-        tail_deg = 8.5 * s2
-    elif preset == "pout":
-        breath_amp = 0.010
-        sway_amp = 0.005
-        ear_twitch = 0.018 * math.sin(3.0 * phase)
-        tail_deg = 7.5 * math.sin(3.0 * phase)
-    elif preset == "shy":
         breath_amp = 0.0085
-        sway_amp = 0.010
-        tail_deg = 11.5 * math.sin(2.0 * phase)
+        sway_amp = 0.0095
+        tail_deg = 8.0 * s2
+    elif preset == "pout":
+        # Clean sulky puff-and-sway with ZERO local ear Gaussian warp so hats, hoods & headbands never distort
+        breath_amp = 0.0095
+        sway_amp = 0.0082
+        tail_deg = 7.8 * math.sin(3.0 * phase)
+    elif preset == "shy":
+        breath_amp = 0.0078
+        sway_amp = 0.0088
+        tail_deg = 10.5 * math.sin(2.0 * phase)
     elif preset == "happy":
-        breath_amp = 0.0105
-        hop_y = -0.025 * max(0.0, math.sin(2.0 * phase))
-        sway_amp = 0.0085
-        tail_deg = 10.0 * s2
+        breath_amp = 0.0095
+        hop_y = -0.020 * max(0.0, math.sin(2.0 * phase))
+        sway_amp = 0.0075
+        tail_deg = 9.5 * s2
+    elif preset == "entrance":
+        breath_amp = 0.0095
+        hop_y = -0.024 * max(0.0, math.sin(phase))
+        sway_amp = 0.010
+        tail_deg = 11.0 * s2
     elif preset == "eyeroll":
-        breath_amp = 0.005
-        sway_amp = 0.004
-        head_shake = 0.007 * math.sin(5.0 * phase) * math.exp(-0.5 * ((phase / (2.0 * math.pi)) - 0.45) ** 2 / 0.09)
-        tail_deg = 12.5 * math.sin(6.0 * phase)
+        breath_amp = 0.0045
+        sway_amp = 0.0038
+        head_shake = 0.006 * math.sin(5.0 * phase) * math.exp(-0.5 * ((phase / (2.0 * math.pi)) - 0.45) ** 2 / 0.09)
+        tail_deg = 11.0 * math.sin(6.0 * phase)
 
-    # Body-only single-step LANCZOS4 displacement (zero distortion on cloak/hem/boots from tail!)
-    dx = -(sway_amp * s1 + head_shake) * (rel_y ** 1.25)
-    dy = -(breath_amp * s1) * (rel_y ** 0.95) - hop_y * np.clip(1.12 - yn * 0.22, 0.25, 1.0)
+    # Base continuous body displacement (breathing, gentle sway, reaction hop)
+    dx_px = -(sway_amp * s1 + head_shake) * (rel_y ** 1.25) * w
+    dy_px = (-(breath_amp * s1) * (rel_y ** 0.95) - hop_y * np.clip(1.12 - yn * 0.22, 0.25, 1.0)) * h
     if preset == "happy":
-        squash = 0.019 * math.sin(2.0 * phase)
-        dx -= squash * rel_x * np.clip(rel_y * 1.4, 0.0, 1.0)
+        squash = 0.014 * math.sin(2.0 * phase)
+        dx_px -= squash * rel_x * np.clip(rel_y * 1.4, 0.0, 1.0) * w
 
-    if abs(ear_twitch) > 1e-5:
-        for idx, (ex, ey) in enumerate(ear_anchors):
-            ew = np.exp(-(((xn - ex) / 0.08) ** 2 + ((yn - ey) / 0.085) ** 2))
-            sign = -1.0 if idx == 0 else 1.0
-            dx -= sign * ear_twitch * 0.42 * ew
-            dy -= ear_twitch * ew
+    # Blend C1-continuous tail tip rotation directly into the SAME remap (exact 0 at cloak seam -> zero cracks!)
+    if layers is not None and abs(tail_deg) > 1e-4:
+        tail_weight, root_x, root_y = layers
+        ang = math.radians(tail_deg) * tail_weight
+        ca = np.cos(-ang)
+        sa = np.sin(-ang)
+        rx = xx - root_x
+        ry = yy - root_y
+        rot_dx = (rx * ca - ry * sa) - rx
+        rot_dy = (rx * sa + ry * ca) - ry
+        dx_px = dx_px + rot_dx
+        dy_px = dy_px + rot_dy
 
-    map_x = (xx + dx * w).astype(np.float32)
-    map_y = (yy + dy * h).astype(np.float32)
-
-    if layers is not None:
-        tail_layer, body_layer = layers
-        body_warped = cv2.remap(
-            body_layer, map_x, map_y,
-            interpolation=cv2.INTER_LANCZOS4,
-            borderMode=cv2.BORDER_CONSTANT,
-            borderValue=(0, 0, 0, 0),
-        )
-
-        # Independent organic behind-cloak tail pivot rotation + slight body hop follow
-        px, py = 0.328 * w, 0.794 * h
-        dx0 = xx - px
-        dy0 = (yy - hop_y * h * 0.85) - py
-        dist = np.hypot(dx0, dy0) / (0.14 * w)
-        ang = math.radians(tail_deg) * (np.clip(dist, 0.0, 1.35) ** 1.15)
-        ca, sa = np.cos(-ang), np.sin(-ang)
-        t_mx = (px + dx0 * ca - dy0 * sa).astype(np.float32)
-        t_my = (py + dx0 * sa + dy0 * ca).astype(np.float32)
-        tail_warped = cv2.remap(
-            tail_layer, t_mx, t_my,
-            interpolation=cv2.INTER_LANCZOS4,
-            borderMode=cv2.BORDER_CONSTANT,
-            borderValue=(0, 0, 0, 0),
-        )
-        # Composite crisp body OVER tail so tail emerges naturally from behind the lilac cloak hem
-        return np.array(
-            Image.alpha_composite(Image.fromarray(tail_warped, mode="RGBA"), Image.fromarray(body_warped, mode="RGBA")),
-            dtype=np.uint8,
-        )
-
-    # Fallback when outfit has no protruding lower-left cat tail
+    map_x = (xx + dx_px).astype(np.float32)
+    map_y = (yy + dy_px).astype(np.float32)
     return cv2.remap(
         rgba, map_x, map_y,
         interpolation=cv2.INTER_LANCZOS4,
@@ -507,6 +563,14 @@ def draw_sparkles(rgba: np.ndarray, phase: float, accent: str = "idle") -> np.nd
             (0.15, 0.25, 0.021, 0.4, (238, 166, 196)),
             (0.85, 0.24, 0.022, 2.2, (236, 174, 202)),
             (0.87, 0.42, 0.015, 4.1, (224, 190, 124)),
+        ]
+    elif accent == "entrance":
+        stars = [
+            (0.14, 0.22, 0.026, 0.0, (246, 214, 132)),
+            (0.86, 0.20, 0.028, 1.5, (214, 186, 250)),
+            (0.18, 0.62, 0.020, 3.0, (246, 214, 132)),
+            (0.84, 0.56, 0.022, 4.4, (255, 244, 210)),
+            (0.50, 0.07, 0.020, 2.2, (248, 222, 148)),
         ]
     else:
         stars = [
@@ -761,7 +825,19 @@ def build_variant(args: argparse.Namespace) -> None:
 
     print(f"[1/5] Extracting unified-frame master cutout ({args.variant}): {args.master}")
     master_raw = extract_foreground_rgba(load_rgba(Path(args.master)), bg_key=args.bg_key)
-    master = place_in_unified_square(master_raw, target_size=args.doll_size)
+    if args.reference_doll and Path(args.reference_doll).exists():
+        ref_rgba = extract_foreground_rgba(load_rgba(Path(args.reference_doll)), bg_key="auto")
+        master = normalize_master_to_reference(
+            master_raw,
+            ref_rgba,
+            target_size=args.doll_size,
+            is_hat_on=(args.variant == "hat_on"),
+        )
+        print(f"  -> normalized master against reference doll: {args.reference_doll}")
+    else:
+        master = place_in_unified_square(master_raw, target_size=args.doll_size)
+
+    reuse_dir = Path(args.reuse_expressions_from) if args.reuse_expressions_from else None
 
     # Four blink stages via ECC subpixel alignment
     blink_stages = [master.copy(), master.copy(), master.copy(), master.copy()]
@@ -771,6 +847,13 @@ def build_variant(args: argparse.Namespace) -> None:
         for idx in range(4):
             q_cut = extract_foreground_rgba(quads[idx], bg_key=args.bg_key)
             blink_stages[idx] = master.copy() if idx == 0 else ecc_align_patch(master, q_cut, eye_roi, feather_px=11)
+    elif reuse_dir and (reuse_dir / "idle-smooth.webp").exists():
+        print(f"[2/5] Transferring 4-stage blink expressions via ECC from: {reuse_dir / 'idle-smooth.webp'}")
+        idle_ref = reuse_dir / "idle-smooth.webp"
+        # SMOOTH_SPEC blink frames: 0=open, 24=35% close, 25=75% crescent, 26=100% closed
+        for stage_idx, frame_no in ((1, 24), (2, 25), (3, 26)):
+            donor = load_rgba(idle_ref, frame_idx=frame_no)
+            blink_stages[stage_idx] = ecc_align_patch(master, donor, eye_roi, feather_px=11, skip_prealign=True)
     else:
         print("[2/5] No blink sheet provided; keeping open-eye master across blink stages.")
 
@@ -789,11 +872,24 @@ def build_variant(args: argparse.Namespace) -> None:
         for name, q in zip(["smug", "pout", "shy", "happy"], r_quads):
             q_cut = extract_foreground_rgba(q, bg_key=args.bg_key)
             reaction_masters[name] = ecc_align_patch(master, q_cut, face_roi, feather_px=14)
+    elif reuse_dir:
+        print(f"[2.5/5] Transferring click reactions via ECC from: {reuse_dir}")
+        for name in ("smug", "pout", "shy", "happy"):
+            rp = reuse_dir / f"react-{name}.webp"
+            if rp.exists():
+                reaction_masters[name] = ecc_align_patch(
+                    master, load_rgba(rp, frame_idx=0), face_roi, feather_px=14, skip_prealign=True
+                )
 
     if args.eyeroll_lead and Path(args.eyeroll_lead).exists():
         print(f"[2.6/5] Running ECC alignment for half-moon deadpan lead-in: {args.eyeroll_lead}")
         el_cut = extract_foreground_rgba(load_rgba(Path(args.eyeroll_lead)), bg_key=args.bg_key)
         reaction_masters["eyeroll_lead"] = ecc_align_patch(master, el_cut, face_roi, feather_px=14)
+    elif reuse_dir and (reuse_dir / "react-eyeroll.webp").exists():
+        print(f"[2.6/5] Transferring eyeroll lead-in via ECC from: {reuse_dir / 'react-eyeroll.webp'}")
+        reaction_masters["eyeroll_lead"] = ecc_align_patch(
+            master, load_rgba(reuse_dir / "react-eyeroll.webp", frame_idx=0), face_roi, feather_px=14, skip_prealign=True
+        )
 
     if args.eyeroll and Path(args.eyeroll).exists():
         print(f"[2.7/5] Running ECC alignment for full exasperated eyeroll Easter egg: {args.eyeroll}")
@@ -801,6 +897,11 @@ def build_variant(args: argparse.Namespace) -> None:
         reaction_masters["eyeroll"] = ecc_align_patch(master, e_cut, face_roi, feather_px=14)
         if not (args.eyeroll_lead and Path(args.eyeroll_lead).exists()):
             reaction_masters["eyeroll_lead"] = reaction_masters["eyeroll"].copy()
+    elif reuse_dir and (reuse_dir / "react-eyeroll.webp").exists():
+        print(f"[2.7/5] Transferring full eyeroll via ECC from: {reuse_dir / 'react-eyeroll.webp'} (frame 14)")
+        reaction_masters["eyeroll"] = ecc_align_patch(
+            master, load_rgba(reuse_dir / "react-eyeroll.webp", frame_idx=14), face_roi, feather_px=14, skip_prealign=True
+        )
 
     # Pre-split cloak-isolated tail & body layers once per blink/reaction face
     blink_layers = [extract_tail_and_body_layers(s) for s in blink_stages]
@@ -859,6 +960,27 @@ def build_variant(args: argparse.Namespace) -> None:
         out_p = outfit_dir / f"react-{r_name}.webp"
         sz, q = save_animated_webp(frames, durs, out_p, quality=91)
         print(f"  -> {out_p.name}: {sz / 1024:.1f} KiB (q={q}, frames={n_frames})")
+
+    # Optional dedicated entrance pose animated WebP (for Star-5 Chibi arrival choreography)
+    if args.entrance and Path(args.entrance).exists():
+        print(f"[4.5/5] Rendering dedicated entrance animation: {args.entrance}")
+        ent_raw = extract_foreground_rgba(load_rgba(Path(args.entrance)), bg_key=args.bg_key)
+        ent_sq = prealign_donor_to_master(master, ent_raw)
+        ent_layers = extract_tail_and_body_layers(ent_sq)
+        ent_n, ent_dur = 24, 64
+        ent_durs = [ent_dur] * ent_n
+        ent_phases = compute_cumulative_phases(ent_durs)
+        ent_frames = [
+            draw_sparkles(
+                elastic_warp_frame(ent_sq, ph, preset="entrance", tail_anchor=tail_anchor, layers=ent_layers),
+                ph,
+                accent="entrance",
+            )
+            for ph in ent_phases
+        ]
+        ent_p = outfit_dir / "entrance.webp"
+        sz, q = save_animated_webp(ent_frames, ent_durs, ent_p, quality=91)
+        print(f"  -> {ent_p.name}: {sz / 1024:.1f} KiB (q={q}, frames={ent_n})")
 
     # Compose 2K Home (2560x1600) & Chat (2400x1800) native theme wallpapers
     print("[5/5] Composing 2K Home (2560x1600) and Chat (2400x1800) animated wallpapers...")
@@ -932,7 +1054,11 @@ def register_outfit(plugin_root: Path, args: argparse.Namespace) -> None:
 
     oid = args.outfit_id
     v = args.variant
-    existing_variant = entry.setdefault("variants", {}).get(v, {})
+    entry["enabled"] = True
+    if args.outfit_name:
+        entry["name"] = args.outfit_name
+    if args.outfit_subtitle:
+        entry["subtitle"] = args.outfit_subtitle
     variant_payload: dict[str, Any] = {
         "label": "戴帽" if v == "hat_on" else ("摘帽" if v == "hat_off" else "默认"),
         "overlay": {
@@ -946,20 +1072,14 @@ def register_outfit(plugin_root: Path, args: argparse.Namespace) -> None:
                 "eyeroll": {"label": "嫌弃翻白眼", "src": f"assets/outfits/{oid}/{v}/react-eyeroll.webp", "durationMs": 1800},
             },
         },
-        "composed": {
-            "home": {
-                "smooth": f"assets/composed/{oid}/{v}-home-smooth.webp",
-                "stopmotion": f"assets/composed/{oid}/{v}-home-stopmotion.webp",
-            },
-            "chat": {
-                "smooth": f"assets/composed/{oid}/{v}-chat-smooth.webp",
-                "stopmotion": f"assets/composed/{oid}/{v}-chat-stopmotion.webp",
-            },
-        },
     }
-    if "composedDark" in existing_variant:
-        variant_payload["composedDark"] = existing_variant["composedDark"]
-    entry["variants"][v] = variant_payload
+    if (plugin_root / f"assets/outfits/{oid}/{v}/entrance.webp").exists():
+        variant_payload["overlay"]["entrance"] = {
+            "label": "星辉登场",
+            "src": f"assets/outfits/{oid}/{v}/entrance.webp",
+            "durationMs": 1550,
+        }
+    entry.setdefault("variants", {})[v] = variant_payload
     reg_path.write_text(json.dumps(reg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Updated registry: {reg_path}")
 
@@ -973,9 +1093,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--reactions-sheet", default="", help="Path to 2x2 click reactions sheet (smug/pout/shy/happy)")
     p.add_argument("--eyeroll-lead", default="", help="Optional deadpan half-moon lead-in expression image")
     p.add_argument("--eyeroll", default="", help="Path to combo eyeroll expression image")
+    p.add_argument("--entrance", default="", help="Optional dedicated entrance pose image for arrival animation")
     p.add_argument("--home-bg", default="", help="Path to static 2K Home background image")
     p.add_argument("--chat-bg", default="", help="Path to static 2K Chat background image")
     p.add_argument("--bg-key", default="auto", choices=["auto", "green", "white"], help="Backdrop cutout mode")
+    p.add_argument("--reference-doll", default="", help="Reference Fumo WebP/PNG to normalize framing & scale")
+    p.add_argument("--reuse-expressions-from", default="", help="Outfit variant dir to transfer blink & reaction faces via ECC")
     p.add_argument("--doll-size", type=int, default=820, help="Square pixel resolution of transparent doll overlay")
     p.add_argument("--eye-roi", default="0.36,0.41,0.64,0.55", help="Normalized x0,y0,x1,y1 ROI for blink ECC")
     p.add_argument("--face-roi", default="0.35,0.38,0.65,0.60", help="Normalized x0,y0,x1,y1 ROI for reaction ECC")

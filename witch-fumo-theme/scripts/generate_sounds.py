@@ -128,6 +128,53 @@ def build_all(out_dir: Path) -> None:
     mix_at(buf, celesta_note(1174.66, 0.13, 0.18), 0.015)
     save_wav(out_dir / "ui-switch.wav", buf)
 
+    # 8. Death Stranding inspired plush-celesta rising like scale (16 steps, C5 -> C6, warm & never harsh)
+    # Pentatonic/diatonic pleasant rise capping smoothly at C6 (1046.5 Hz)
+    like_freqs = [
+        523.25, 554.37, 587.33, 622.25,
+        659.25, 698.46, 739.99, 783.99,
+        830.61, 880.00, 932.33, 987.77,
+        1016.0, 1046.5, 1046.5, 1046.5,
+    ]
+    for step_idx, base_f in enumerate(like_freqs):
+        # Short crisp ~95ms bubble-bell ping with soft harmonic shimmer
+        dur = 0.098
+        buf = np.zeros(int(SR * dur), dtype=np.float64)
+        pop_lo = 290.0 + step_idx * 14.0
+        pop_hi = min(690.0, 420.0 + step_idx * 18.0)
+        mix_at(buf, plush_pop(pop_lo, pop_hi, 0.052, gain=0.32, snap=0.09), 0.0)
+        # Warm fundamental + gentle octave shimmer, attenuated at higher steps to avoid ear fatigue
+        bell_gain = 0.34 - min(0.08, step_idx * 0.005)
+        mix_at(buf, celesta_note(base_f, 0.090, gain=bell_gain, attack=0.003), 0.004)
+        save_wav(out_dir / f"like-step-{step_idx:02d}.wav", buf)
+
+    # 9. like-finish.wav: warm champagne-gold settlement chord chime (G5 -> B5 -> D6)
+    buf = np.zeros(int(SR * 0.48), dtype=np.float64)
+    mix_at(buf, celesta_note(783.99, 0.24, 0.28), 0.0)
+    mix_at(buf, celesta_note(987.77, 0.28, 0.26), 0.055)
+    mix_at(buf, celesta_note(1174.66, 0.34, 0.24), 0.115)
+    save_wav(out_dir / "like-finish.wav", buf)
+
+    # 10. like-return.wav: gentle cozy two-note companion return-like bell (E5 -> A5)
+    buf = np.zeros(int(SR * 0.38), dtype=np.float64)
+    mix_at(buf, celesta_note(659.25, 0.18, 0.22), 0.0)
+    mix_at(buf, celesta_note(880.00, 0.26, 0.22), 0.085)
+    save_wav(out_dir / "like-return.wav", buf)
+
+    # 11. entrance-magic.wav: sparkling 5-note starlight summoning arpeggio for Star-5 Chibi arrival
+    buf = np.zeros(int(SR * 0.90), dtype=np.float64)
+    mix_at(buf, plush_pop(280, 560, 0.11, gain=0.38, snap=0.14), 0.0)
+    for idx, (f, g) in enumerate((
+        (523.25, 0.26),   # C5
+        (659.25, 0.27),   # E5
+        (783.99, 0.28),   # G5
+        (987.77, 0.27),   # B5
+        (1318.51, 0.30),  # E6
+    )):
+        mix_at(buf, celesta_note(f, 0.36, g, attack=0.004), 0.025 + idx * 0.082)
+    mix_at(buf, celesta_note(1046.50, 0.42, 0.22, attack=0.008), 0.36)
+    save_wav(out_dir / "entrance-magic.wav", buf)
+
     for p in sorted(out_dir.glob("*.wav")):
         print(f"  -> {p.name}: {p.stat().st_size / 1024:.1f} KiB")
 

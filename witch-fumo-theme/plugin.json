@@ -1,11 +1,11 @@
 {
   "name": "witch-fumo-theme",
   "displayName": "魔女 Fumo 互动主题",
-  "version": "1.3.0",
-  "description": "精简版毛绒 Fumo 深浅双模式纯背景壁纸主题与独立 Windows 透明悬浮桌宠：支持经典魔女、异域舞娘、日常学院三套换装、帽子开关联动、随服装微调点缀色与翻白眼彩蛋。",
+  "version": "1.4.0",
+  "description": "毛绒 Fumo 深浅双模式 2K 纯背景壁纸主题与独立 Windows 透明悬浮桌宠：内置 6 套 Fumo 换装与满星解锁 Q 版经典魔女（专属星辉出场动画）、8 款星级点缀外饰、连击点赞与无限星级养成系统、三标签页小衣橱及 60fps 实时缩放。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "帮我切换或调整魔女 Fumo 主题的明暗壁纸或桌宠服装",
+    "帮我切换或调整魔女 Fumo 主题的明暗壁纸、服装或点缀外饰",
     "用本地构建脚本给魔女 Fumo 桌宠扩充一套新服装"
   ]
 }
